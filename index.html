@@ -152,7 +152,15 @@ body.ready.stage-out .app{opacity:0;transition:opacity .42s ease;}
 }
 .modal.on{opacity:1;visibility:visible;transition:opacity .5s ease, visibility 0s;}
 .shot{position:absolute;inset:0;margin:0;overflow:hidden;background:#0a0f11;pointer-events:none;}
-.shot img{
+.shotbg{
+  position:absolute;inset:-6%;
+  object-fit:cover;display:block;
+  filter:blur(28px) saturate(1.2) brightness(.82);
+  transform:scale(1.08);
+  opacity:0;transition:opacity .35s ease;
+}
+.shot.contain .shotbg{opacity:1;}
+.shot img:not(.shotbg){
   width:100%;height:100%;object-fit:cover;display:block;
   transform:scale(1.07);
   transition:transform 1.9s cubic-bezier(.18,.7,.2,1), opacity .32s ease;
@@ -345,9 +353,27 @@ body.ready.stage-out .app{opacity:0;transition:opacity .42s ease;}
 .zoomctl .lv{font-family:var(--sans);font-size:clamp(9px,1.1vh,11px);
   color:rgba(238,230,216,.82);padding:0 5px;min-width:38px;text-align:center;letter-spacing:.5px;}
 /* ---------- 背景音乐开关 ---------- */
-.bgm-btn{
+.bgm-wrap{
   position:fixed;z-index:80;
   right:clamp(12px,2vw,22px);bottom:clamp(12px,2vh,20px);
+  display:flex;flex-direction:column;align-items:flex-end;gap:8px;
+}
+.bgm-bar{
+  display:flex;align-items:center;gap:8px;
+  padding:6px 10px;
+  background:rgba(10,15,18,.55);border:1px solid rgba(255,246,232,.16);border-radius:3px;
+  backdrop-filter:blur(6px);
+  opacity:0;transform:translateY(6px);pointer-events:none;
+  transition:opacity .3s ease,transform .3s ease;
+}
+.bgm-wrap.on .bgm-bar{opacity:1;transform:none;pointer-events:auto;}
+.bgm-track{flex:none;width:clamp(120px,26vw,190px);padding:8px 0;cursor:pointer;touch-action:none;}
+.bgm-rail{position:relative;height:3px;border-radius:2px;background:rgba(255,246,232,.22);}
+.bgm-fill{position:absolute;left:0;top:0;bottom:0;width:0%;border-radius:2px;background:linear-gradient(90deg,#e8796c,#c65a48);}
+.bgm-thumb{position:absolute;right:0;top:50%;transform:translate(50%,-50%);width:11px;height:11px;border-radius:50%;background:#fff7f0;box-shadow:0 1px 4px rgba(0,0,0,.55);}
+.bgm-time{font-family:var(--sans);font-size:10px;letter-spacing:.3px;color:rgba(238,230,216,.8);font-variant-numeric:tabular-nums;white-space:nowrap;}
+.bgm-btn{
+  flex:none;
   width:clamp(38px,4.6vh,46px);height:clamp(38px,4.6vh,46px);
   display:grid;place-items:center;padding:0;
   border-radius:50%;border:1px solid rgba(255,246,232,.3);
@@ -398,7 +424,7 @@ body.viewing .bgm-tip{display:none;}
   .pin button{gap:0;padding:9px;}
   .pin .dot{width:13px;height:13px;}
   /* 看实景时把音乐开关挪到左上角，避免压住底部的说明文字 */
-  body.viewing .bgm-btn{left:clamp(12px,3vw,18px);top:clamp(12px,2.6vh,26px);right:auto;bottom:auto;}
+  body.viewing .bgm-wrap{left:clamp(12px,3vw,18px);top:clamp(12px,2.6vh,26px);right:auto;bottom:auto;align-items:flex-start;flex-direction:column-reverse;}
 }
 @media (max-height:560px){
   .bar .sub{display:none;}
@@ -460,7 +486,8 @@ body.viewing .bgm-tip{display:none;}
 </div>
 
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
-  <figure class="shot">
+  <figure class="shot" id="shot">
+    <img class="shotbg" alt="" aria-hidden="true">
     <img id="mImg" alt="">
   </figure>
   <div class="scrim"></div>
@@ -478,16 +505,24 @@ body.viewing .bgm-tip{display:none;}
 </div>
 
 <audio id="bgm" src="audio/faruxue.mp3" loop preload="metadata" playsinline></audio>
-<button class="bgm-btn" id="bgmBtn" type="button" aria-label="开启背景音乐" aria-pressed="false" title="背景音乐：关">
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-    <g class="g-on"><path d="M9 5.5v13"/><path d="M15 5.5v13"/></g>
-    <g class="g-off">
-      <circle cx="6.9" cy="17.4" r="2.7"/>
-      <path d="M9.6 17.4V5.2l9-1.9v12.5"/>
-      <circle cx="15.9" cy="15.5" r="2.7"/>
-    </g>
-  </svg>
-</button>
+<div class="bgm-wrap" id="bgmWrap">
+  <div class="bgm-bar" id="bgmBar">
+    <div class="bgm-track" id="bgmTrack" title="拖动调整进度">
+      <div class="bgm-rail"><div class="bgm-fill" id="bgmFill"><span class="bgm-thumb" id="bgmThumb"></span></div></div>
+    </div>
+    <span class="bgm-time" id="bgmTime">0:00 / 0:00</span>
+  </div>
+  <button class="bgm-btn" id="bgmBtn" type="button" aria-label="开启背景音乐" aria-pressed="false" title="背景音乐：关">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <g class="g-on"><path d="M9 5.5v13"/><path d="M15 5.5v13"/></g>
+      <g class="g-off">
+        <circle cx="6.9" cy="17.4" r="2.7"/>
+        <path d="M9.6 17.4V5.2l9-1.9v12.5"/>
+        <circle cx="15.9" cy="15.5" r="2.7"/>
+      </g>
+    </svg>
+  </button>
+</div>
 <p class="bgm-tip" id="bgmTip">点这里可开启背景音乐</p>
 <script>
 "use strict";
@@ -538,6 +573,8 @@ const SCENES = [
 const pinsBox = document.getElementById("pins");
 const modal = document.getElementById("modal");
 const mImg = document.getElementById("mImg");
+const shotEl = document.getElementById("shot");
+const shotBgEl = document.querySelector(".shotbg");
 const $ = (id) => document.getElementById(id);
 let cur = -1;
 
@@ -565,7 +602,10 @@ function showScene(i) {
   const token = ++sceneToken;
 
   mImg.alt = s.name + " 实景照片";
-  mImg.classList.toggle("fit-contain", s.fit === "contain");
+  const isContain = s.fit === "contain";
+  mImg.classList.toggle("fit-contain", isContain);
+  shotEl.classList.toggle("contain", isContain);
+  if (isContain) shotBgEl.src = src;
   $("mCredit").textContent = s.credit;
   $("mNo").textContent = "第 " + s.no + " 景";
   $("mTitle").textContent = s.name;
@@ -588,7 +628,6 @@ function showScene(i) {
   };
   if (pre.complete && pre.naturalWidth > 0) apply();
   else { pre.onload = apply; pre.onerror = apply; }
-  duckMusic();
 }
 
 function open(i) {
@@ -844,10 +883,14 @@ paint();
 /* 背景音乐：默认关闭，点了开关才播 ---------- */
 const bgmEl = document.getElementById("bgm");
 const bgmBtn = document.getElementById("bgmBtn");
+const bgmWrap = document.getElementById("bgmWrap");
+const bgmTrack = document.getElementById("bgmTrack");
+const bgmFill = document.getElementById("bgmFill");
+const bgmTime = document.getElementById("bgmTime");
 const bgmTip = document.getElementById("bgmTip");
 const BGM_KEY = "xihu-bgm-on";
 const BGM_VOL = 0.55;
-let bgmWant = false, bgmResume = false, bgmRaf = 0, bgmDuckT = 0;
+let bgmWant = false, bgmResume = false, bgmRaf = 0;
 
 try { bgmResume = localStorage.getItem(BGM_KEY) === "1"; } catch (_) {}
 bgmEl.volume = 0;
@@ -866,6 +909,7 @@ function bgmFade(target, ms, done) {
 
 function bgmUI(on) {
   bgmBtn.classList.toggle("on", on);
+  bgmWrap.classList.toggle("on", on);
   bgmBtn.setAttribute("aria-pressed", on ? "true" : "false");
   bgmBtn.setAttribute("aria-label", on ? "关闭背景音乐" : "开启背景音乐");
   bgmBtn.title = on ? "背景音乐：开" : "背景音乐：关";
@@ -895,15 +939,48 @@ function bgmStop() {
   if (bgmTip) bgmTip.style.display = "none";
 }
 
-/* 换景时把音乐压低一点，过一会儿再抬回来 */
-function duckMusic() {
-  if (!bgmWant || bgmEl.paused) return;
-  bgmFade(0.2, 200);
-  window.clearTimeout(bgmDuckT);
-  bgmDuckT = window.setTimeout(() => {
-    if (bgmWant && !bgmEl.paused) bgmFade(BGM_VOL, 900);
-  }, 650);
+/* 进度条：跟随播放进度，可拖动跳转 */
+function bgmFmt(s) {
+  s = Math.max(0, Math.floor(s || 0));
+  return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
 }
+
+function bgmProgress() {
+  const d = bgmEl.duration;
+  if (!isFinite(d) || d <= 0) {
+    bgmFill.style.width = "0%";
+    bgmTime.textContent = "0:00 / 0:00";
+    return;
+  }
+  const pct = Math.min(100, (bgmEl.currentTime / d) * 100);
+  bgmFill.style.width = pct + "%";
+  bgmTime.textContent = bgmFmt(bgmEl.currentTime) + " / " + bgmFmt(d);
+}
+
+let bgmSeeking = false;
+function bgmSeek(e) {
+  const r = bgmTrack.getBoundingClientRect();
+  if (r.width <= 0) return;
+  const ratio = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+  const d = bgmEl.duration;
+  if (isFinite(d) && d > 0) bgmEl.currentTime = ratio * d;
+  bgmProgress();
+}
+bgmTrack.addEventListener("pointerdown", (e) => {
+  bgmSeeking = true;
+  try { bgmTrack.setPointerCapture(e.pointerId); } catch (_) {}
+  bgmSeek(e);
+});
+bgmTrack.addEventListener("pointermove", (e) => { if (bgmSeeking) bgmSeek(e); });
+bgmTrack.addEventListener("pointerup", (e) => {
+  bgmSeeking = false;
+  try { bgmTrack.releasePointerCapture(e.pointerId); } catch (_) {}
+});
+bgmTrack.addEventListener("pointercancel", () => { bgmSeeking = false; });
+
+bgmEl.addEventListener("timeupdate", bgmProgress);
+bgmEl.addEventListener("loadedmetadata", bgmProgress);
+bgmEl.addEventListener("durationchange", bgmProgress);
 
 bgmBtn.addEventListener("click", () => {
   if (bgmWant) bgmStop();
