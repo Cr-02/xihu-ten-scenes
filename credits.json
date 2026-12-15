@@ -2,10 +2,7 @@
  {
   "key": "base",
   "title": "高德地图卫星影像（Amap World Imagery）拼接",
-  "size": [
-   2786,
-   1567
-  ],
+  "size": [2786, 1567],
   "lic": "© 高德地图，仅作课程作业演示",
   "artist": "Amap / AutoNavi",
   "page": "https://www.amap.com/",
@@ -13,122 +10,82 @@
  },
  {
   "key": "sudi",
-  "title": "File:Su Causeway, West Lake.jpg",
-  "size": [
-   1600,
-   868
-  ],
-  "bytes": 400503,
-  "lic": "CC BY-SA 4.0",
-  "artist": "<a href=\"//commons.wikimedia.org/wiki/User:%E9%92%89%E9%92%89\" class=\"mw-redirect\" title=\"User:钉钉\">钉钉</a>",
-  "page": "https://commons.wikimedia.org/wiki/File:Su_Causeway,_West_Lake.jpg"
+  "title": "苏堤春晓 实景照片",
+  "size": [1600, 1200],
+  "lic": "用户提供",
+  "artist": "用户提供",
+  "page": ""
  },
  {
   "key": "quyuan",
-  "title": "File:Lotus in the Breeze at the Winding Courtyard 0.jpg",
-  "size": [
-   1600,
-   900
-  ],
-  "bytes": 380242,
-  "lic": "CC BY-SA 4.0",
-  "artist": "<a href=\"//commons.wikimedia.org/wiki/User:%E9%92%89%E9%92%89\" class=\"mw-redirect\" title=\"User:钉钉\">钉钉</a>",
-  "page": "https://commons.wikimedia.org/wiki/File:Lotus_in_the_Breeze_at_the_Winding_Courtyard_0.jpg"
+  "title": "曲院风荷 实景照片",
+  "size": [1600, 1050],
+  "lic": "用户提供",
+  "artist": "用户提供",
+  "page": ""
  },
  {
   "key": "pinghu",
-  "title": "File:西湖平湖秋月.JPG",
-  "size": [
-   1600,
-   1067
-  ],
-  "bytes": 95906,
-  "lic": "CC BY-SA 3.0",
-  "artist": "<a href=\"//commons.wikimedia.org/w/index.php?title=User:Jeff_chenqinyi&amp;action=edit&amp;redlink=1\" class=\"new\" title=",
-  "page": "https://commons.wikimedia.org/wiki/File:%E8%A5%BF%E6%B9%96%E5%B9%B3%E6%B9%96%E7%A7%8B%E6%9C%88.JPG"
+  "title": "平湖秋月 实景照片",
+  "size": [1600, 976],
+  "lic": "用户提供",
+  "artist": "用户提供",
+  "page": ""
  },
  {
   "key": "duanqiao",
-  "title": "File:Broken Bridge (Hangzhou) 20250505.jpg",
-  "size": [
-   1600,
-   1067
-  ],
-  "bytes": 172470,
-  "lic": "CC0",
-  "artist": "<a href=\"//commons.wikimedia.org/wiki/User:Suicasmo\" title=\"User:Suicasmo\">Suicasmo</a>",
-  "page": "https://commons.wikimedia.org/wiki/File:Broken_Bridge_(Hangzhou)_20250505.jpg"
+  "title": "断桥残雪 实景照片",
+  "size": [1600, 860],
+  "lic": "用户提供",
+  "artist": "用户提供",
+  "page": ""
  },
  {
   "key": "liulang",
   "title": "File:Billowing Willow.jpg",
-  "size": [
-   1600,
-   1200
-  ],
-  "bytes": 381735,
+  "size": [1600, 1200],
   "lic": "CC BY-SA 3.0",
-  "artist": "",
+  "artist": "Wikimedia Commons",
   "page": "https://commons.wikimedia.org/wiki/File:Billowing_Willow.jpg"
  },
  {
   "key": "huagang",
-  "title": "File:花港觀魚 Viewing Fish at Flower Pond - panoramio.jpg",
-  "size": [
-   1600,
-   1200
-  ],
-  "bytes": 643124,
-  "lic": "CC BY 3.0",
-  "artist": "<a rel=\"nofollow\" class=\"external text\" href=\"https://web.archive.org/web/20161027015536/http://www.panoramio.com/user/6",
-  "page": "https://commons.wikimedia.org/wiki/File:%E8%8A%B1%E6%B8%AF%E8%A7%80%E9%AD%9A_Viewing_Fish_at_Flower_Pond_-_panoramio.jpg"
+  "title": "花港观鱼 实景照片",
+  "size": [1600, 880],
+  "lic": "用户提供",
+  "artist": "用户提供",
+  "page": ""
  },
  {
   "key": "santan",
-  "title": "File:Three Pools Mirroring the Moon 01 2020-04.jpg",
-  "size": [
-   1600,
-   1063
-  ],
-  "bytes": 329284,
-  "lic": "CC BY-SA 4.0",
-  "artist": "<a href=\"//commons.wikimedia.org/wiki/User:%E7%8C%AB%E7%8C%AB%E7%9A%84%E6%97%A5%E8%AE%B0%E6%9C%AC\" title=\"User:猫猫的日记本\">猫",
-  "page": "https://commons.wikimedia.org/wiki/File:Three_Pools_Mirroring_the_Moon_01_2020-04.jpg"
+  "title": "三潭印月 实景照片",
+  "size": [1600, 1251],
+  "lic": "用户提供",
+  "artist": "用户提供",
+  "page": ""
  },
  {
   "key": "leifeng",
-  "title": "File:Leifeng Pagoda (20240729).jpg",
-  "size": [
-   1600,
-   1200
-  ],
-  "bytes": 549646,
-  "lic": "CC BY-SA 4.0",
-  "artist": "<a href=\"//commons.wikimedia.org/w/index.php?title=User:HoweyYuan&amp;action=edit&amp;redlink=1\" class=\"new\" title=\"User",
-  "page": "https://commons.wikimedia.org/wiki/File:Leifeng_Pagoda_(20240729).jpg"
+  "title": "雷峰夕照 实景照片",
+  "size": [1600, 877],
+  "lic": "用户提供",
+  "artist": "用户提供",
+  "page": ""
  },
  {
   "key": "nanping",
   "title": "File:Jingci Temple 62961-Hangzhou (49154677508).jpg",
-  "size": [
-   1600,
-   1064
-  ],
-  "bytes": 351253,
+  "size": [1600, 1064],
   "lic": "CC BY 2.0",
-  "artist": "<a rel=\"nofollow\" class=\"external text\" href=\"https://www.flickr.com/people/7138083@N04\">xiquinhosilva</a>",
+  "artist": "Wikimedia Commons",
   "page": "https://commons.wikimedia.org/wiki/File:Jingci_Temple_62961-Hangzhou_(49154677508).jpg"
  },
  {
   "key": "shuangfeng",
-  "title": "File:杭州。西湖茶室-湖畔居（ 远景： 白堤- 北高峰美人峰烟云茫茫) - panoramio.jpg",
-  "size": [
-   1600,
-   727
-  ],
-  "bytes": 123247,
+  "title": "File:杭州。西湖茶室-湖畔居 - panoramio.jpg",
+  "size": [1600, 727],
   "lic": "CC BY 3.0",
-  "artist": "",
-  "page": "https://commons.wikimedia.org/wiki/File:杭州。西湖茶室-湖畔居（_远景：_白堤-_北高峰美人峰烟云茫茫)_-_panoramio.jpg"
+  "artist": "Wikimedia Commons",
+  "page": "https://commons.wikimedia.org/wiki/File:%E6%9D%AD%E5%B7%9E%E3%80%82%E8%A5%BF%E6%B9%96%E8%8C%B6%E5%AE%A4-%E6%B9%96%E7%95%94%E5%B1%85_-_panoramio.jpg"
  }
 ]
