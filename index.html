@@ -157,6 +157,8 @@ body.ready.stage-out .app{opacity:0;transition:opacity .42s ease;}
   transform:scale(1.07);
   transition:transform 1.9s cubic-bezier(.18,.7,.2,1), opacity .32s ease;
 }
+/* 竖幅/接近方形的照片用 contain，整张照片完整显示不裁切 */
+.shot img.fit-contain{object-fit:contain;}
 .modal.on .shot img{transform:scale(1);}
 .scrim{position:absolute;inset:0;pointer-events:none;}
 /* 亮底照片用墨字，暗底照片用白字；两种都只铺一层从左到右的渐隐，不画框 */
@@ -450,15 +452,15 @@ const SCENES = [
   desc:"白堤东端第一桥，唐代称「段家桥」，谐音成了「断桥」。冬雪初霁，桥面阳处先融、阴处犹白，远望似断非断，景名由此而来。",
   note:"「晴湖不如雨湖，雨湖不如月湖，月湖不如雪湖。」",src:"明·汪珂玉",
   credit:"杭州西湖实景照片"},
- {id:"liulang",no:"五",name:"柳浪闻莺",en:"Orioles Singing in the Willows",x:71.80,y:62.14,tone:"light",
+ {id:"liulang",no:"五",name:"柳浪闻莺",en:"Orioles Singing in the Willows",x:71.80,y:62.14,tone:"light",fit:"contain",
   desc:"西湖东南岸，南宋时为御园「聚景园」，沿湖植柳成浪。今日园内分友谊、闻莺、聚景、南园四区，春日柳丝拂水，黄莺啼于其间。",
   note:"「柳阴深霭玉壶清，碧浪摇空舞袖轻。」",src:"明·万达甫",
-  credit:"摄影 Shujianyang / Wikimedia Commons / CC BY-SA 4.0"},
+  credit:"杭州西湖实景照片"},
  {id:"huagang",no:"六",name:"花港观鱼",en:"Viewing Fish at Flower Pond",x:49.22,y:74.10,tone:"light",
   desc:"苏堤南端西侧。南宋内侍卢允升在此筑「卢园」，引花家山溪水入池养鱼。清康熙题「花港观鱼」，乾隆又补一句「花著鱼身鱼嘬花」。",
   note:"红鱼池里放养着数千尾红鲫，投饵时群鱼翻涌如赤云。",src:"看点",
   credit:"杭州西湖实景照片"},
- {id:"santan",no:"七",name:"三潭印月",en:"Three Pools Mirroring the Moon",x:58.15,y:63.68,tone:"dark",
+ {id:"santan",no:"七",name:"三潭印月",en:"Three Pools Mirroring the Moon",x:58.15,y:63.68,tone:"dark",fit:"contain",
   desc:"湖中小瀛洲，明万历三十五年（1607）钱塘县令聂心汤用疏浚淤泥堆成，岛内再挖湖，成「湖中有岛、岛中有湖」的田字格局。岛南三座石塔是苏轼立塔标界的遗制。",
   note:"中秋夜塔内点烛，灯光透五孔，湖面映出月影数十，故称「印月」。",src:"看点",
   credit:"杭州西湖实景照片"},
@@ -506,6 +508,7 @@ function showScene(i) {
   const token = ++sceneToken;
 
   mImg.alt = s.name + " 实景照片";
+  mImg.classList.toggle("fit-contain", s.fit === "contain");
   $("mCredit").textContent = s.credit;
   $("mNo").textContent = "第 " + s.no + " 景";
   $("mTitle").textContent = s.name;
