@@ -250,7 +250,7 @@ body.ready.stage-out .app{opacity:0;transition:opacity .42s ease;}
 .modal.t-light .close:hover{background:#f8f5ef;color:#16202a;transform:rotate(90deg);}
 .modal.t-dark .close:hover{background:#1a2830;color:#f8f5ef;transform:rotate(90deg);}
 .mcredit{
-  position:absolute;right:clamp(14px,2.6vh,28px);bottom:clamp(12px,2.4vh,22px);z-index:2;
+  position:absolute;right:calc(clamp(14px,2.6vh,28px) + 54px);bottom:clamp(12px,2.4vh,22px);z-index:2;
   pointer-events:none;
   margin:0;max-width:46vw;text-align:right;
   font-family:var(--sans);font-size:clamp(8.5px,1vh,10px);letter-spacing:.3px;
@@ -318,7 +318,7 @@ body.ready.stage-out .app{opacity:0;transition:opacity .42s ease;}
 .pin button:focus-visible{outline:none;}
 .pin[data-flip="1"] button{flex-direction:row-reverse;transform:translateX(-2px);}
 .credit{
-  position:absolute;right:10px;bottom:8px;pointer-events:none;
+  position:absolute;right:clamp(56px,6.6vh,74px);bottom:8px;pointer-events:none;
   font-family:var(--sans);font-size:clamp(8px,.95vh,9.5px);
   color:rgba(240,235,225,.5);letter-spacing:.3px;
 }
@@ -344,6 +344,47 @@ body.ready.stage-out .app{opacity:0;transition:opacity .42s ease;}
 .zoomctl button:focus-visible{outline:1px solid rgba(255,255,255,.6);outline-offset:1px;}
 .zoomctl .lv{font-family:var(--sans);font-size:clamp(9px,1.1vh,11px);
   color:rgba(238,230,216,.82);padding:0 5px;min-width:38px;text-align:center;letter-spacing:.5px;}
+/* ---------- 背景音乐开关 ---------- */
+.bgm-btn{
+  position:fixed;z-index:80;
+  right:clamp(12px,2vw,22px);bottom:clamp(12px,2vh,20px);
+  width:clamp(38px,4.6vh,46px);height:clamp(38px,4.6vh,46px);
+  display:grid;place-items:center;padding:0;
+  border-radius:50%;border:1px solid rgba(255,246,232,.3);
+  background:rgba(10,15,18,.55);color:#efe6d6;cursor:pointer;
+  backdrop-filter:blur(6px);
+  box-shadow:0 4px 16px rgba(0,0,0,.45);
+  transition:background .22s,border-color .22s,color .22s,transform .2s;
+}
+.bgm-btn:hover{background:rgba(166,51,43,.85);border-color:rgba(255,246,232,.55);color:#fff7f0;transform:scale(1.06);}
+.bgm-btn:active{transform:scale(.95);}
+.bgm-btn:focus-visible{outline:1px solid rgba(255,255,255,.7);outline-offset:2px;}
+.bgm-btn svg{width:58%;height:58%;display:block;}
+.bgm-btn .g-on{display:none;}
+.bgm-btn.on .g-on{display:block;}
+.bgm-btn.on .g-off{display:none;}
+.bgm-btn.on::after{
+  content:"";position:absolute;inset:-5px;border-radius:50%;pointer-events:none;
+  border:1px solid rgba(226,124,109,.5);animation:pulse 3.4s ease-out infinite;
+}
+.bgm-tip{
+  position:fixed;z-index:79;pointer-events:none;white-space:nowrap;
+  right:calc(clamp(12px,2vw,22px) + clamp(38px,4.6vh,46px) + 10px);
+  bottom:clamp(19px,3.4vh,32px);
+  padding:5px 9px;border-radius:3px;
+  background:rgba(10,15,18,.62);border:1px solid rgba(255,246,232,.18);
+  font-family:var(--sans);font-size:clamp(9.5px,1.1vh,11px);letter-spacing:.4px;
+  color:rgba(238,230,216,.86);
+  opacity:0;visibility:hidden;
+}
+@keyframes tipLife{
+  0%{opacity:0;visibility:visible;transform:translateY(4px);}
+  8%{opacity:1;transform:none;}
+  72%{opacity:1;}
+  100%{opacity:0;visibility:hidden;}
+}
+body.ready .bgm-tip{animation:tipLife 9s ease 3.4s forwards;}
+body.viewing .bgm-tip{display:none;}
 /* ---------- 页脚 ---------- */
 .foot{
   flex:none;padding:clamp(5px,.8vh,9px) 0 clamp(7px,1.1vh,11px);
@@ -356,6 +397,8 @@ body.ready.stage-out .app{opacity:0;transition:opacity .42s ease;}
   .pin .tag{display:none;}
   .pin button{gap:0;padding:9px;}
   .pin .dot{width:13px;height:13px;}
+  /* 看实景时把音乐开关挪到左上角，避免压住底部的说明文字 */
+  body.viewing .bgm-btn{left:clamp(12px,3vw,18px);top:clamp(12px,2.6vh,26px);right:auto;bottom:auto;}
 }
 @media (max-height:560px){
   .bar .sub{display:none;}
@@ -411,7 +454,8 @@ body.ready.stage-out .app{opacity:0;transition:opacity .42s ease;}
   </section>
 
   <footer class="foot">
-    底图为高德卫星影像拼接 &middot; 十景实景照片 &middot; 仅用于课程作业演示
+    底图为高德卫星影像拼接 &middot; 十景实景照片 &middot; 仅用于课程作业演示<br>
+    背景音乐《发如雪（纯音改编）》由用户提供，仅作课程演示，版权归原作者所有
   </footer>
 </div>
 
@@ -432,6 +476,19 @@ body.ready.stage-out .app{opacity:0;transition:opacity .42s ease;}
   <p class="mcredit" id="mCredit"></p>
   <p class="swipehint" id="mHint"></p>
 </div>
+
+<audio id="bgm" src="audio/faruxue.mp3" loop preload="metadata" playsinline></audio>
+<button class="bgm-btn" id="bgmBtn" type="button" aria-label="开启背景音乐" aria-pressed="false" title="背景音乐：关">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <g class="g-on"><path d="M9 5.5v13"/><path d="M15 5.5v13"/></g>
+    <g class="g-off">
+      <circle cx="6.9" cy="17.4" r="2.7"/>
+      <path d="M9.6 17.4V5.2l9-1.9v12.5"/>
+      <circle cx="15.9" cy="15.5" r="2.7"/>
+    </g>
+  </svg>
+</button>
+<p class="bgm-tip" id="bgmTip">点这里可开启背景音乐</p>
 <script>
 "use strict";
 /* 坐标：由 WGS84 经纬度经 GCJ-02 换算后投影到底图，x/y 为底图百分比 */
@@ -531,11 +588,13 @@ function showScene(i) {
   };
   if (pre.complete && pre.naturalWidth > 0) apply();
   else { pre.onload = apply; pre.onerror = apply; }
+  duckMusic();
 }
 
 function open(i) {
   showScene(i);
   modal.classList.add("on");
+  document.body.classList.add("viewing");
 }
 
 /* 点击标记：地图先向该景推进并淡出，再浮现实景整屏 */
@@ -558,6 +617,7 @@ function flyTo(i) {
   window.setTimeout(() => {
     showScene(i);
     modal.classList.add("on");
+    document.body.classList.add("viewing");
     flying = false;
   }, 700);
 }
@@ -565,7 +625,7 @@ function flyTo(i) {
 function close() {
   if (!modal.classList.contains("on")) return;
   modal.classList.remove("on");
-  document.body.classList.remove("stage-out");
+  document.body.classList.remove("viewing", "stage-out");
   if (savedView) {
     const sv = savedView;
     savedView = null;
@@ -780,6 +840,93 @@ document.addEventListener("keydown", (e) => {
 });
 
 paint();
+
+/* 背景音乐：默认关闭，点了开关才播 ---------- */
+const bgmEl = document.getElementById("bgm");
+const bgmBtn = document.getElementById("bgmBtn");
+const bgmTip = document.getElementById("bgmTip");
+const BGM_KEY = "xihu-bgm-on";
+const BGM_VOL = 0.55;
+let bgmWant = false, bgmResume = false, bgmRaf = 0, bgmDuckT = 0;
+
+try { bgmResume = localStorage.getItem(BGM_KEY) === "1"; } catch (_) {}
+bgmEl.volume = 0;
+
+function bgmFade(target, ms, done) {
+  cancelAnimationFrame(bgmRaf);
+  const from = bgmEl.volume, t0 = performance.now();
+  const run = (now) => {
+    const p = Math.min(1, (now - t0) / ms);
+    bgmEl.volume = Math.min(1, Math.max(0, from + (target - from) * p));
+    if (p < 1) bgmRaf = requestAnimationFrame(run);
+    else if (done) done();
+  };
+  bgmRaf = requestAnimationFrame(run);
+}
+
+function bgmUI(on) {
+  bgmBtn.classList.toggle("on", on);
+  bgmBtn.setAttribute("aria-pressed", on ? "true" : "false");
+  bgmBtn.setAttribute("aria-label", on ? "关闭背景音乐" : "开启背景音乐");
+  bgmBtn.title = on ? "背景音乐：开" : "背景音乐：关";
+}
+
+function bgmStart() {
+  bgmWant = true;
+  bgmResume = false;
+  bgmEl.preload = "auto";
+  bgmEl.volume = 0;
+  bgmUI(true);
+  const p = bgmEl.play();
+  if (p && typeof p.then === "function") {
+    p.then(() => { if (bgmWant) bgmFade(BGM_VOL, 1200); })
+     .catch(() => { bgmWant = false; bgmUI(false); });
+  }
+  try { localStorage.setItem(BGM_KEY, "1"); } catch (_) {}
+  if (bgmTip) bgmTip.style.display = "none";
+}
+
+function bgmStop() {
+  bgmWant = false;
+  bgmResume = false;
+  bgmUI(false);
+  bgmFade(0, 380, () => { if (!bgmWant) bgmEl.pause(); });
+  try { localStorage.setItem(BGM_KEY, "0"); } catch (_) {}
+  if (bgmTip) bgmTip.style.display = "none";
+}
+
+/* 换景时把音乐压低一点，过一会儿再抬回来 */
+function duckMusic() {
+  if (!bgmWant || bgmEl.paused) return;
+  bgmFade(0.2, 200);
+  window.clearTimeout(bgmDuckT);
+  bgmDuckT = window.setTimeout(() => {
+    if (bgmWant && !bgmEl.paused) bgmFade(BGM_VOL, 900);
+  }, 650);
+}
+
+bgmBtn.addEventListener("click", () => {
+  if (bgmWant) bgmStop();
+  else bgmStart();
+});
+
+bgmEl.addEventListener("error", () => {
+  bgmWant = bgmResume = false;
+  bgmUI(false);
+  bgmBtn.title = "背景音乐加载失败";
+});
+
+/* 上次点开过音乐：仍不自动播，等用户第一次动手（点击/按键/滚轮）时再接着播 */
+if (bgmResume) {
+  const kick = (e) => {
+    if (e && e.target && e.target.closest && e.target.closest("#bgmBtn")) return;
+    ["pointerdown", "keydown", "wheel", "touchstart"].forEach((ev) =>
+      document.removeEventListener(ev, kick, true));
+    if (bgmResume && bgmEl.paused) bgmStart();
+  };
+  ["pointerdown", "keydown", "wheel", "touchstart"].forEach((ev) =>
+    document.addEventListener(ev, kick, true));
+}
 </script>
 </body>
 </html>
