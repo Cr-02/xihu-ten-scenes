@@ -31,8 +31,9 @@ body{
   gap:clamp(8px,1.2vh,13px);
 }
 /* ---------- 开场：拨云见日 ---------- */
-.app{opacity:0;}
+.app{opacity:0;transition:opacity .5s ease;}
 body.ready .app{opacity:1;transition:opacity 1.15s ease;}
+body.ready.stage-out .app{opacity:0;transition:opacity .42s ease;}
 .intro{
   position:fixed;inset:0;z-index:200;overflow:hidden;
   display:grid;place-items:center;
@@ -143,84 +144,146 @@ body.ready .app{opacity:1;transition:opacity 1.15s ease;}
 }
 /* 窄屏的标记样式统一放在标记定义之后（见 p3.html 末尾），避免被基础规则覆盖 */
 
-/* ---------- 弹窗：卷轴卡片 ---------- */
+/* ---------- 景点详情：整屏实景 + 浮字 ---------- */
 .modal{
-  position:fixed;inset:0;z-index:60;display:none;place-items:center;
-  padding:clamp(10px,2vh,26px);
-  background:radial-gradient(circle at 50% 40%,rgba(12,16,18,.72),rgba(6,9,11,.93));
-  backdrop-filter:blur(7px) saturate(.9);
+  position:fixed;inset:0;z-index:60;overflow:hidden;
+  opacity:0;visibility:hidden;
+  transition:opacity .5s ease, visibility 0s linear .5s;
 }
-.modal.on{display:grid;animation:fade .28s ease;}
-@keyframes fade{from{opacity:0}to{opacity:1}}
-.card{
-  width:min(1180px,100%);
-  height:min(680px, calc(100dvh - 2*clamp(10px,2vh,26px)));
-  display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);
-  background:var(--paper);border-radius:3px;overflow:hidden;
-  box-shadow:0 40px 90px rgba(0,0,0,.7), 0 0 0 1px rgba(255,255,255,.1);
-  animation:rise .34s cubic-bezier(.2,.8,.3,1);
+.modal.on{opacity:1;visibility:visible;transition:opacity .5s ease, visibility 0s;}
+.shot{position:absolute;inset:0;margin:0;overflow:hidden;background:#0a0f11;pointer-events:none;}
+.shot img{
+  width:100%;height:100%;object-fit:cover;display:block;
+  transform:scale(1.07);
+  transition:transform 1.9s cubic-bezier(.18,.7,.2,1), opacity .32s ease;
 }
-@keyframes rise{from{opacity:0;transform:translateY(16px) scale(.985)}to{opacity:1;transform:none}}
-.card .photo{position:relative;min-height:0;margin:0;background:#1a2226;overflow:hidden;}
-.card .photo img{width:100%;height:100%;object-fit:cover;display:block;}
-.card .photo figcaption{
-  position:absolute;left:0;right:0;bottom:0;padding:26px 16px 11px;
-  background:linear-gradient(180deg,transparent,rgba(8,12,14,.78));
-  font-family:var(--sans);font-size:clamp(9px,1.1vh,11px);color:rgba(240,234,222,.8);
-  letter-spacing:.3px;line-height:1.5;
+.modal.on .shot img{transform:scale(1);}
+.scrim{position:absolute;inset:0;pointer-events:none;}
+/* 亮底照片用墨字，暗底照片用白字；两种都只铺一层从左到右的渐隐，不画框 */
+.modal.t-light{
+  --txt:#f9f6f0;--txt2:rgba(249,246,240,.94);--txt3:rgba(249,246,240,.82);
+  --line:rgba(249,246,240,.55);--sh:0 1px 2px rgba(4,8,10,.55), 0 2px 26px rgba(4,8,10,.5);
 }
-.card .text{
-  padding:clamp(16px,2.6vh,28px) clamp(16px,2vw,28px);
-  display:flex;flex-direction:column;min-height:0;overflow:auto;
-  background:linear-gradient(180deg,rgba(247,243,233,1),rgba(243,238,226,1));
+.modal.t-dark{
+  --txt:#16232b;--txt2:rgba(16,30,38,.92);--txt3:rgba(16,30,38,.8);
+  --line:rgba(16,30,38,.5);--sh:0 1px 2px rgba(255,253,248,.5), 0 1px 14px rgba(255,253,248,.4);
 }
-.card .no{
-  font-family:var(--sans);font-size:clamp(9px,1.1vh,11px);letter-spacing:3px;
-  color:var(--gold);margin:0 0 6px;
+.modal.t-light .scrim{
+  background:
+    linear-gradient(90deg,rgba(6,10,12,.62) 0%,rgba(6,10,12,.38) 28%,rgba(6,10,12,.12) 48%,rgba(6,10,12,.02) 62%,rgba(6,10,12,0) 72%),
+    linear-gradient(0deg,rgba(6,10,12,.42) 0%,rgba(6,10,12,.08) 18%,rgba(6,10,12,0) 34%),
+    linear-gradient(180deg,rgba(6,10,12,.3) 0%,rgba(6,10,12,0) 22%);
 }
-.card h2{
+.modal.t-dark .scrim{
+  background:
+    linear-gradient(90deg,rgba(252,250,244,.55) 0%,rgba(252,250,244,.34) 28%,rgba(252,250,244,.12) 48%,rgba(252,250,244,.02) 62%,rgba(252,250,244,0) 72%),
+    linear-gradient(0deg,rgba(252,250,244,.42) 0%,rgba(252,250,244,.08) 18%,rgba(252,250,244,0) 34%),
+    linear-gradient(180deg,rgba(252,250,244,.28) 0%,rgba(252,250,244,0) 22%);
+}
+.sheet{
+  position:absolute;left:0;top:0;bottom:0;z-index:2;
+  width:min(640px,50vw);
+  display:flex;flex-direction:column;justify-content:center;
+  padding:clamp(26px,7vh,66px) clamp(26px,6vw,92px);
+  color:var(--txt);
+}
+.sheet > *{
+  opacity:0;transform:translateY(16px);
+  transition:opacity .62s ease, transform .78s cubic-bezier(.2,.72,.2,1);
+}
+.modal.on .sheet > *{opacity:1;transform:none;}
+.modal.on .sheet > *:nth-child(1){transition-delay:.12s;}
+.modal.on .sheet > *:nth-child(2){transition-delay:.2s;}
+.modal.on .sheet > *:nth-child(3){transition-delay:.28s;}
+.modal.on .sheet > *:nth-child(4){transition-delay:.34s;}
+.modal.on .sheet > *:nth-child(5){transition-delay:.4s;}
+.modal.on .sheet > *:nth-child(6){transition-delay:.46s;}
+.modal.on .sheet > *:nth-child(7){transition-delay:.54s;}
+.sheet .no{
+  margin:0 0 clamp(10px,1.8vh,20px);
+  font-family:var(--sans);font-size:clamp(10px,1.25vh,12.5px);
+  letter-spacing:6px;color:var(--txt3);text-shadow:var(--sh);
+}
+.sheet h2{
   margin:0;font-family:var(--kai);font-weight:700;
-  font-size:clamp(21px,3.2vh,34px);letter-spacing:3px;color:#1d2a33;
+  font-size:clamp(30px,5.6vh,62px);line-height:1.12;letter-spacing:.14em;
+  color:var(--txt);text-shadow:var(--sh);
 }
-.card .en{
-  margin:6px 0 0;font-family:var(--sans);font-size:clamp(9px,1.1vh,11px);
-  letter-spacing:1.8px;text-transform:uppercase;color:#9aa6ac;
+.sheet .en{
+  margin:clamp(8px,1.5vh,16px) 0 0;
+  font-family:var(--sans);font-size:clamp(9px,1.15vh,11.5px);
+  letter-spacing:2.4px;text-transform:uppercase;color:var(--txt3);text-shadow:var(--sh);
 }
-.rule{height:1px;margin:clamp(10px,1.6vh,16px) 0;
-  background:linear-gradient(90deg,rgba(166,51,43,.7),rgba(176,141,87,.25),transparent);}
-.card .desc{
-  margin:0;font-size:clamp(12px,1.62vh,15.5px);line-height:1.95;color:var(--ink-2);
-  text-align:justify;
+.sheet .rule{
+  width:clamp(54px,7vw,88px);height:1px;margin:clamp(16px,3vh,30px) 0;
+  background:var(--line);
 }
-.card .poem{
-  margin:clamp(10px,1.6vh,16px) 0 0;padding:clamp(9px,1.4vh,14px) clamp(10px,1.2vw,16px);
-  border-left:2px solid rgba(166,51,43,.55);background:rgba(255,255,255,.5);
-  font-family:var(--kai);font-size:clamp(11.5px,1.5vh,14.5px);line-height:1.85;color:#4a3f33;
+.sheet .desc{
+  margin:0;font-size:clamp(13px,1.78vh,16.5px);line-height:2.02;
+  color:var(--txt2);text-align:justify;text-shadow:var(--sh);
 }
-.card .poem span{display:block;font-family:var(--sans);font-size:.72em;letter-spacing:1px;
-  color:#9b8a72;margin-top:4px;}
-.card .nav{
-  margin-top:auto;padding-top:clamp(12px,1.8vh,18px);
-  display:flex;align-items:center;justify-content:space-between;gap:10px;
-  border-top:1px solid rgba(176,141,87,.28);
+.sheet .poem{
+  margin:clamp(16px,2.8vh,28px) 0 0;
+  font-family:var(--kai);font-size:clamp(12.5px,1.7vh,16px);line-height:1.95;
+  color:var(--txt2);text-shadow:var(--sh);
 }
-.card .nav button{
-  font-family:var(--kai);font-size:clamp(11px,1.4vh,13px);letter-spacing:1px;
-  color:#4a3f33;background:none;border:1px solid rgba(176,141,87,.45);border-radius:2px;
-  padding:6px 14px;cursor:pointer;transition:.2s;
+.sheet .poem span{
+  display:block;margin-top:7px;font-family:var(--sans);font-size:.7em;
+  letter-spacing:1.4px;color:var(--txt3);
 }
-.card .nav button:hover{background:var(--cinnabar);border-color:var(--cinnabar);color:#fff8f2;}
-.card .nav .count{font-family:var(--sans);font-size:11px;letter-spacing:2px;color:#a99b84;}
+.sheet .nav{
+  margin-top:clamp(24px,4.2vh,46px);
+  display:flex;align-items:center;gap:clamp(14px,2vw,26px);
+}
+.sheet .nav button{
+  padding:0 0 3px;background:none;border:0;border-bottom:1px solid transparent;
+  font-family:var(--kai);font-size:clamp(12px,1.55vh,14.5px);letter-spacing:.1em;
+  color:var(--txt2);text-shadow:var(--sh);cursor:pointer;
+  transition:color .25s,border-color .25s,transform .25s;
+}
+.sheet .nav button:hover{color:var(--txt);border-bottom-color:var(--line);transform:translateY(-1px);}
+.sheet .nav button:focus-visible{outline:none;color:var(--txt);border-bottom-color:var(--txt);}
+.sheet .nav .count{
+  font-family:var(--sans);font-size:clamp(10px,1.2vh,12px);
+  letter-spacing:2px;color:var(--txt3);text-shadow:var(--sh);
+}
 .close{
-  position:absolute;top:clamp(10px,2vh,22px);right:clamp(10px,2vh,22px);z-index:70;
-  width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.28);
-  background:rgba(16,22,26,.5);color:#f0e9dc;font-size:18px;line-height:1;
-  cursor:pointer;transition:.2s;display:grid;place-items:center;
+  position:absolute;top:clamp(14px,2.6vh,28px);right:clamp(14px,2.6vh,28px);z-index:6;
+  width:38px;height:38px;border-radius:50%;
+  border:1px solid var(--line);background:rgba(10,14,16,.14);
+  color:var(--txt);font-size:15px;line-height:1;cursor:pointer;
+  display:grid;place-items:center;backdrop-filter:blur(3px);
+  transition:background .22s,color .22s,transform .22s;
 }
-.close:hover{background:var(--cinnabar);border-color:var(--cinnabar);transform:rotate(90deg);}
+.modal.t-light .close:hover{background:#f8f5ef;color:#16202a;transform:rotate(90deg);}
+.modal.t-dark .close:hover{background:#1a2830;color:#f8f5ef;transform:rotate(90deg);}
+.mcredit{
+  position:absolute;right:clamp(14px,2.6vh,28px);bottom:clamp(12px,2.4vh,22px);z-index:2;
+  pointer-events:none;
+  margin:0;max-width:46vw;text-align:right;
+  font-family:var(--sans);font-size:clamp(8.5px,1vh,10px);letter-spacing:.3px;
+  color:var(--txt3);text-shadow:var(--sh);
+}
 @media (max-width:760px){
-  .card{grid-template-columns:1fr;height:auto;max-height:calc(100dvh - 24px);}
-  .card .photo{aspect-ratio:16/10;}
+  .sheet{
+    width:100%;top:auto;bottom:0;
+    justify-content:flex-end;
+    padding:clamp(20px,5vh,34px) clamp(18px,5.4vw,28px) clamp(26px,6vh,42px);
+  }
+  .modal.t-light .scrim{
+    background:
+      linear-gradient(0deg,rgba(6,10,12,.86) 0%,rgba(6,10,12,.62) 30%,rgba(6,10,12,.22) 56%,rgba(6,10,12,.02) 76%,rgba(6,10,12,0) 88%),
+      linear-gradient(180deg,rgba(6,10,12,.34) 0%,rgba(6,10,12,0) 20%);
+  }
+  .modal.t-dark .scrim{
+    background:
+      linear-gradient(0deg,rgba(252,250,244,.9) 0%,rgba(252,250,244,.68) 30%,rgba(252,250,244,.28) 56%,rgba(252,250,244,.03) 76%,rgba(252,250,244,0) 88%),
+      linear-gradient(180deg,rgba(252,250,244,.4) 0%,rgba(252,250,244,0) 20%);
+  }
+  .sheet h2{font-size:clamp(28px,7.4vw,42px);}
+  .sheet .desc{font-size:13px;line-height:1.9;}
+  .sheet .poem{font-size:12.5px;}
+  .mcredit{display:none;}
 }
 /* ---------- 景点标记 ---------- */
 .pins{position:absolute;inset:0;margin:0;padding:0;list-style:none;}
@@ -268,6 +331,7 @@ body.ready .app{opacity:1;transition:opacity 1.15s ease;}
 }
 /* ---------- 地图缩放 ---------- */
 .map .view{position:absolute;inset:0;transform-origin:50% 50%;will-change:transform;}
+.map .view.fly{transition:transform .74s cubic-bezier(.2,.72,.18,1);}
 .map.zoomed .view{cursor:grab;}
 .map.dragging .view{cursor:grabbing;}
 .zoomctl{
@@ -359,68 +423,67 @@ body.ready .app{opacity:1;transition:opacity 1.15s ease;}
 </div>
 
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
-  <button class="close" id="mClose" aria-label="关闭">&#10005;</button>
-  <div class="card">
-    <figure class="photo" style="margin:0">
-      <img id="mImg" alt="">
-      <figcaption id="mCredit"></figcaption>
-    </figure>
-    <div class="text">
-      <p class="no" id="mNo"></p>
-      <h2 id="mTitle"></h2>
-      <p class="en" id="mEn"></p>
-      <div class="rule"></div>
-      <p class="desc" id="mDesc"></p>
-      <p class="poem" id="mPoem"></p>
-      <div class="nav">
-        <button id="mPrev">&larr; 上一景</button>
-        <span class="count" id="mCount"></span>
-        <button id="mNext">下一景 &rarr;</button>
-      </div>
+  <figure class="shot">
+    <img id="mImg" alt="">
+  </figure>
+  <div class="scrim"></div>
+  <div class="sheet">
+    <p class="no" id="mNo"></p>
+    <h2 id="mTitle"></h2>
+    <p class="en" id="mEn"></p>
+    <span class="rule"></span>
+    <p class="desc" id="mDesc"></p>
+    <p class="poem" id="mPoem"></p>
+    <div class="nav">
+      <button id="mPrev" type="button">&larr; 上一景</button>
+      <span class="count" id="mCount"></span>
+      <button id="mNext" type="button">下一景 &rarr;</button>
     </div>
   </div>
+  <button class="close" id="mClose" aria-label="关闭">&#10005;</button>
+  <p class="mcredit" id="mCredit"></p>
 </div>
 <script>
 "use strict";
 /* 坐标：由 WGS84 经纬度经 GCJ-02 换算后投影到底图，x/y 为底图百分比 */
 const SCENES = [
- {id:"sudi",no:"一",name:"苏堤春晓",en:"Su Causeway in Spring",x:50.55,y:55.02,
+ {id:"sudi",no:"一",name:"苏堤春晓",en:"Su Causeway in Spring",x:50.55,y:55.02,tone:"light",
   desc:"北宋元祐五年（1090）苏轼任杭州知州，用疏浚西湖挖出的葑泥筑成这条长 2797 米的湖堤，堤上六桥贯通南北。春日桃柳夹岸，晨雾未散时最见风致。",
   note:"堤上六桥自北而南：跨虹、东浦、压堤、望山、锁澜、映波。",src:"桥名",
   credit:"摄影 钉钉 / Wikimedia Commons / CC BY-SA 4.0"},
- {id:"quyuan",no:"二",name:"曲院风荷",en:"Lotus in the Breeze",x:39.31,y:45.90,
+ {id:"quyuan",no:"二",name:"曲院风荷",en:"Lotus in the Breeze",x:39.31,y:45.90,tone:"light",
   desc:"南宋时此处是官办酿酒作坊「麴院」，引金沙涧水制曲，近岸遍植荷花，荷香与酒香一同飘散。清康熙帝题额时把「麴」写作「曲」，沿用至今。",
   note:"「接天莲叶无穷碧，映日荷花别样红。」写的正是西湖六月的荷。",src:"宋·杨万里",
   credit:"摄影 钉钉 / Wikimedia Commons / CC BY-SA 4.0"},
- {id:"pinghu",no:"三",name:"平湖秋月",en:"Autumn Moon over the Calm Lake",x:56.33,y:31.26,
+ {id:"pinghu",no:"三",name:"平湖秋月",en:"Autumn Moon over the Calm Lake",x:56.33,y:31.26,tone:"dark",
   desc:"在白堤西端、孤山东南麓。唐代已在此建望湖亭，清康熙三十八年（1699）题额「平湖秋月」。平台三面临水，秋夜月升时湖天一碧。",
   note:"「万顷湖平长似镜，四时月好最宜秋。」",src:"平湖秋月亭联",
   credit:"摄影 Jeff chenqinyi / Wikimedia Commons / CC BY-SA 3.0"},
- {id:"duanqiao",no:"四",name:"断桥残雪",en:"Lingering Snow on the Broken Bridge",x:62.61,y:18.17,
+ {id:"duanqiao",no:"四",name:"断桥残雪",en:"Lingering Snow on the Broken Bridge",x:62.61,y:18.17,tone:"dark",
   desc:"白堤东端第一桥，唐代称「段家桥」，谐音成了「断桥」。冬雪初霁，桥面阳处先融、阴处犹白，远望似断非断，景名由此而来。",
   note:"「晴湖不如雨湖，雨湖不如月湖，月湖不如雪湖。」",src:"明·汪珂玉",
   credit:"摄影 Suicasmo / Wikimedia Commons / CC0"},
- {id:"liulang",no:"五",name:"柳浪闻莺",en:"Orioles Singing in the Willows",x:71.80,y:62.14,
+ {id:"liulang",no:"五",name:"柳浪闻莺",en:"Orioles Singing in the Willows",x:71.80,y:62.14,tone:"light",
   desc:"西湖东南岸，南宋时为御园「聚景园」，沿湖植柳成浪。今日园内分友谊、闻莺、聚景、南园四区，春日柳丝拂水，黄莺啼于其间。",
   note:"「柳阴深霭玉壶清，碧浪摇空舞袖轻。」",src:"明·万达甫",
   credit:"摄影 Shujianyang / Wikimedia Commons / CC BY-SA 4.0"},
- {id:"huagang",no:"六",name:"花港观鱼",en:"Viewing Fish at Flower Pond",x:49.22,y:74.10,
+ {id:"huagang",no:"六",name:"花港观鱼",en:"Viewing Fish at Flower Pond",x:49.22,y:74.10,tone:"light",
   desc:"苏堤南端西侧。南宋内侍卢允升在此筑「卢园」，引花家山溪水入池养鱼。清康熙题「花港观鱼」，乾隆又补一句「花著鱼身鱼嘬花」。",
   note:"红鱼池里放养着数千尾红鲫，投饵时群鱼翻涌如赤云。",src:"看点",
   credit:"摄影 Panoramio 用户 / Wikimedia Commons / CC BY 3.0"},
- {id:"santan",no:"七",name:"三潭印月",en:"Three Pools Mirroring the Moon",x:58.15,y:63.68,
+ {id:"santan",no:"七",name:"三潭印月",en:"Three Pools Mirroring the Moon",x:58.15,y:63.68,tone:"dark",
   desc:"湖中小瀛洲，明万历三十五年（1607）钱塘县令聂心汤用疏浚淤泥堆成，岛内再挖湖，成「湖中有岛、岛中有湖」的田字格局。岛南三座石塔是苏轼立塔标界的遗制。",
   note:"中秋夜塔内点烛，灯光透五孔，湖面映出月影数十，故称「印月」。",src:"看点",
   credit:"摄影 猫猫的日记本 / Wikimedia Commons / CC BY-SA 4.0"},
- {id:"leifeng",no:"八",name:"雷峰夕照",en:"Leifeng Pagoda in the Sunset",x:61.23,y:81.87,
+ {id:"leifeng",no:"八",name:"雷峰夕照",en:"Leifeng Pagoda in the Sunset",x:61.23,y:81.87,tone:"dark",
   desc:"吴越国王钱俶为黄妃建塔，北宋太平兴国二年（977）落成，八角五层。1924 年 9 月 25 日倒塌，2002 年在遗址上重建。夕阳西下时塔影横斜，最是入画。",
   note:"「湖上两浮屠，雷峰如老衲，宝石如美人。」",src:"明·李流芳",
   credit:"摄影 HoweyYuan / Wikimedia Commons / CC BY-SA 4.0"},
- {id:"nanping",no:"九",name:"南屏晚钟",en:"Evening Bell at Nanping Hill",x:59.91,y:88.23,
+ {id:"nanping",no:"九",name:"南屏晚钟",en:"Evening Bell at Nanping Hill",x:59.91,y:88.23,tone:"light",
   desc:"南屏山北麓的净慈寺，后周显德元年（954）创建。寺内大钟一响，声波撞上南屏山如屏的岩壁来回回荡，传得比别处远，故名「晚钟」。",
   note:"「南屏晚钟」之名起于南宋画院的题名，是十景里唯一的「听觉景观」。",src:"看点",
   credit:"摄影 xiquinhosilva / Wikimedia Commons / CC BY 2.0"},
- {id:"shuangfeng",no:"十",name:"双峰插云",en:"Twin Peaks Piercing the Clouds",x:27.41,y:44.51,
+ {id:"shuangfeng",no:"十",name:"双峰插云",en:"Twin Peaks Piercing the Clouds",x:27.41,y:44.51,tone:"dark",
   desc:"南高峰（257 米）与北高峰（314 米）隔湖对峙。宋时两峰顶各有塔，云雾低垂时塔尖浮在云上，遂得此名。清康熙题碑立于洪春桥畔。",
   note:"最佳观处在洪春桥一带，雨后初晴最容易看到「插云」。",src:"看点",
   credit:"摄影 Panoramio 用户 / Wikimedia Commons / CC BY 3.0"}
@@ -440,15 +503,28 @@ SCENES.forEach((s, i) => {
   if (s.x > 62) li.dataset.flip = "1";
   li.innerHTML = '<button type="button" aria-label="' + s.name + '">' +
     '<span class="dot"></span><span class="tag"><i>' + s.no + '</i>' + s.name + '</span></button>';
-  li.querySelector("button").addEventListener("click", () => open(i));
+  li.querySelector("button").addEventListener("click", () => flyTo(i));
   pinsBox.appendChild(li);
 });
 
-function open(i) {
+function showScene(i) {
   cur = (i + SCENES.length) % SCENES.length;
   const s = SCENES[cur];
-  mImg.src = "img/" + s.id + ".jpg";
+  const src = "img/" + s.id + ".jpg";
+  const open_ = modal.classList.contains("on");
   mImg.alt = s.name + " 实景照片";
+  if (open_) {
+    mImg.style.opacity = "0";
+    const pre = new Image();
+    pre.onload = () => {
+      mImg.src = src;
+      requestAnimationFrame(() => { mImg.style.opacity = "1"; });
+    };
+    pre.src = src;
+  } else {
+    mImg.style.opacity = "";
+    mImg.src = src;
+  }
   $("mCredit").textContent = s.credit;
   $("mNo").textContent = "第 " + s.no + " 景";
   $("mTitle").textContent = s.name;
@@ -456,24 +532,76 @@ function open(i) {
   $("mDesc").textContent = s.desc;
   $("mPoem").innerHTML = s.note + '<span>—— ' + s.src + '</span>';
   $("mCount").textContent = (cur + 1) + " / " + SCENES.length;
+  modal.classList.remove("t-light", "t-dark");
+  modal.classList.add(s.tone === "dark" ? "t-dark" : "t-light");
+}
+
+function open(i) {
+  showScene(i);
   modal.classList.add("on");
-  document.body.style.overflow = "hidden";
+}
+
+/* 点击标记：地图先向该景推进并淡出，再浮现实景整屏 */
+let flying = false, savedView = null;
+
+function flyTo(i) {
+  if (flying || modal.classList.contains("on")) return;
+  const s = SCENES[(i + SCENES.length) % SCENES.length];
+  const w = mapEl.clientWidth, h = mapEl.clientHeight;
+  savedView = { k: k, tx: tx, ty: ty };
+  const kt = Math.min(KMAX, Math.max(2.45, k));
+  const mx = Math.max(0, w * (kt - 1) / 2), my = Math.max(0, h * (kt - 1) / 2);
+  const nx = Math.min(mx, Math.max(-mx, -(s.x / 100 - 0.5) * w * kt));
+  const ny = Math.min(my, Math.max(-my, -(s.y / 100 - 0.5) * h * kt));
+  flying = true;
+  viewEl.classList.add("fly");
+  k = kt; tx = nx; ty = ny;
+  paint();
+  window.setTimeout(() => document.body.classList.add("stage-out"), 460);
+  window.setTimeout(() => {
+    showScene(i);
+    modal.classList.add("on");
+    flying = false;
+  }, 700);
 }
 
 function close() {
+  if (!modal.classList.contains("on")) return;
   modal.classList.remove("on");
-  document.body.style.overflow = "";
+  document.body.classList.remove("stage-out");
+  if (savedView) {
+    const sv = savedView;
+    savedView = null;
+    viewEl.classList.add("fly");
+    k = sv.k; tx = sv.tx; ty = sv.ty;
+    paint();
+  }
 }
+
+document.getElementById("view").addEventListener("transitionend", (e) => {
+  if (e.propertyName === "transform") e.currentTarget.classList.remove("fly");
+});
 
 $("mClose").addEventListener("click", close);
 $("mPrev").addEventListener("click", () => open(cur - 1));
 $("mNext").addEventListener("click", () => open(cur + 1));
-modal.addEventListener("click", (e) => { if (e.target === modal) close(); });
+modal.addEventListener("click", (e) => { if (e.target === modal || e.target.classList.contains("scrim") || e.target.classList.contains("shot")) close(); });
+
+/* 预取十张实景，避免切景时白屏 */
+window.setTimeout(function preload(n) {
+  if (n >= SCENES.length) return;
+  const im = new Image();
+  im.src = "img/" + SCENES[n].id + ".jpg";
+  window.setTimeout(() => preload(n + 1), 260);
+}, 4600, 0);
 
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") return close();
-  if (e.key === "ArrowRight") { e.preventDefault(); open(cur < 0 ? 0 : cur + 1); }
-  if (e.key === "ArrowLeft") { e.preventDefault(); open(cur < 0 ? SCENES.length - 1 : cur - 1); }
+  if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+  e.preventDefault();
+  const step = e.key === "ArrowRight" ? 1 : -1;
+  if (modal.classList.contains("on")) open(cur + step);
+  else flyTo(cur < 0 ? (step > 0 ? 0 : SCENES.length - 1) : cur + step);
 });
 
 /* ---------- 开场：逐字显现，可跳过 ---------- */
@@ -544,11 +672,12 @@ function zoomAt(nk, cx, cy) {
   paint();
 }
 
-function resetView() { k = 1; tx = 0; ty = 0; paint(); }
+function resetView() { viewEl.classList.remove("fly"); k = 1; tx = 0; ty = 0; paint(); }
 
 mapEl.addEventListener("wheel", (e) => {
-  if (modal.classList.contains("on")) return;
+  if (flying || modal.classList.contains("on")) return;
   e.preventDefault();
+  viewEl.classList.remove("fly");
   const r = mapEl.getBoundingClientRect();
   const cx = e.clientX - r.left - r.width / 2;
   const cy = e.clientY - r.top - r.height / 2;
@@ -556,15 +685,16 @@ mapEl.addEventListener("wheel", (e) => {
   zoomAt(k * f, cx, cy);
 }, { passive: false });
 
-$("zIn").addEventListener("click", () => zoomAt(k * 1.35, 0, 0));
-$("zOut").addEventListener("click", () => zoomAt(k / 1.35, 0, 0));
-$("zRst").addEventListener("click", resetView);
+$("zIn").addEventListener("click", () => { viewEl.classList.remove("fly"); zoomAt(k * 1.35, 0, 0); });
+$("zOut").addEventListener("click", () => { viewEl.classList.remove("fly"); zoomAt(k / 1.35, 0, 0); });
+$("zRst").addEventListener("click", () => { viewEl.classList.remove("fly"); resetView(); });
 
 let drag = null, suppress = false;
 viewEl.addEventListener("pointerdown", (e) => {
-  if (k <= 1.001 || modal.classList.contains("on")) return;
+  if (k <= 1.001 || flying || modal.classList.contains("on")) return;
   if (e.pointerType === "mouse" && e.button !== 0) return;
   if (mapEl.dataset.pinch === "1") return;
+  viewEl.classList.remove("fly");
   drag = { x: e.clientX, y: e.clientY, tx: tx, ty: ty, moved: false, id: e.pointerId };
   try { viewEl.setPointerCapture(e.pointerId); } catch (_) {}
   mapEl.classList.add("dragging");
