@@ -231,21 +231,11 @@ body.ready.stage-out .app{opacity:0;transition:opacity .42s ease;}
   display:block;margin-top:7px;font-family:var(--sans);font-size:.7em;
   letter-spacing:1.4px;color:var(--txt3);
 }
-.sheet .nav{
-  margin-top:clamp(24px,4.2vh,46px);
-  display:flex;align-items:center;gap:clamp(14px,2vw,26px);
-}
-.sheet .nav button{
-  padding:0 0 3px;background:none;border:0;border-bottom:1px solid transparent;
-  font-family:var(--kai);font-size:clamp(12px,1.55vh,14.5px);letter-spacing:.1em;
-  color:var(--txt2);text-shadow:var(--sh);cursor:pointer;
-  transition:color .25s,border-color .25s,transform .25s;
-}
-.sheet .nav button:hover{color:var(--txt);border-bottom-color:var(--line);transform:translateY(-1px);}
-.sheet .nav button:focus-visible{outline:none;color:var(--txt);border-bottom-color:var(--txt);}
-.sheet .nav .count{
-  font-family:var(--sans);font-size:clamp(10px,1.2vh,12px);
-  letter-spacing:2px;color:var(--txt3);text-shadow:var(--sh);
+.swipehint{
+  position:absolute;left:50%;bottom:clamp(10px,2vh,18px);transform:translateX(-50%);z-index:2;
+  margin:0;pointer-events:none;white-space:nowrap;
+  font-family:var(--sans);font-size:clamp(9px,1.1vh,11px);letter-spacing:1.5px;
+  color:var(--txt3);text-shadow:var(--sh);text-align:center;
 }
 .close{
   position:absolute;top:clamp(14px,2.6vh,28px);right:clamp(14px,2.6vh,28px);z-index:6;
@@ -284,6 +274,7 @@ body.ready.stage-out .app{opacity:0;transition:opacity .42s ease;}
   .sheet .desc{font-size:13px;line-height:1.9;}
   .sheet .poem{font-size:12.5px;}
   .mcredit{display:none;}
+  .swipehint{bottom:auto;top:clamp(12px,2.6vh,26px);}
 }
 /* ---------- 景点标记 ---------- */
 .pins{position:absolute;inset:0;margin:0;padding:0;list-style:none;}
@@ -397,7 +388,7 @@ body.ready.stage-out .app{opacity:0;transition:opacity .42s ease;}
         <p class="sub">Ten Scenes of West Lake &middot; Hangzhou</p>
       </div>
     </div>
-    <p class="hint">下方地图上的<b>朱红标记</b>就是十景位置，点一下看实景<br>滚轮缩放、按住拖动，双击回到全图；<b>&larr;</b> <b>&rarr;</b> 逐景浏览，<b>Esc</b> 收起</p>
+    <p class="hint">下方地图上的<b>朱红标记</b>就是十景位置，点一下看实景<br>地图滚轮缩放、按住拖动、双击复位；看实景时<b>滚动滚轮</b>换景，<b>Esc</b> 收起</p>
   </header>
 
   <section class="stage">
@@ -418,7 +409,7 @@ body.ready.stage-out .app{opacity:0;transition:opacity .42s ease;}
   </section>
 
   <footer class="foot">
-    底图为高德卫星影像拼接 &middot; 十景照片来自 Wikimedia Commons（CC BY / CC BY-SA / CC0）&middot; 仅用于课程作业演示
+    底图为高德卫星影像拼接 &middot; 十景实景照片 &middot; 仅用于课程作业演示
   </footer>
 </div>
 
@@ -434,35 +425,31 @@ body.ready.stage-out .app{opacity:0;transition:opacity .42s ease;}
     <span class="rule"></span>
     <p class="desc" id="mDesc"></p>
     <p class="poem" id="mPoem"></p>
-    <div class="nav">
-      <button id="mPrev" type="button">&larr; 上一景</button>
-      <span class="count" id="mCount"></span>
-      <button id="mNext" type="button">下一景 &rarr;</button>
-    </div>
   </div>
   <button class="close" id="mClose" aria-label="关闭">&#10005;</button>
   <p class="mcredit" id="mCredit"></p>
+  <p class="swipehint" id="mHint"></p>
 </div>
 <script>
 "use strict";
 /* 坐标：由 WGS84 经纬度经 GCJ-02 换算后投影到底图，x/y 为底图百分比 */
 const SCENES = [
- {id:"sudi",no:"一",name:"苏堤春晓",en:"Su Causeway in Spring",x:50.55,y:55.02,tone:"light",
+ {id:"sudi",no:"一",name:"苏堤春晓",en:"Su Causeway in Spring",x:50.55,y:55.02,tone:"dark",
   desc:"北宋元祐五年（1090）苏轼任杭州知州，用疏浚西湖挖出的葑泥筑成这条长 2797 米的湖堤，堤上六桥贯通南北。春日桃柳夹岸，晨雾未散时最见风致。",
   note:"堤上六桥自北而南：跨虹、东浦、压堤、望山、锁澜、映波。",src:"桥名",
-  credit:"摄影 钉钉 / Wikimedia Commons / CC BY-SA 4.0"},
+  credit:"杭州西湖实景照片"},
  {id:"quyuan",no:"二",name:"曲院风荷",en:"Lotus in the Breeze",x:39.31,y:45.90,tone:"light",
   desc:"南宋时此处是官办酿酒作坊「麴院」，引金沙涧水制曲，近岸遍植荷花，荷香与酒香一同飘散。清康熙帝题额时把「麴」写作「曲」，沿用至今。",
   note:"「接天莲叶无穷碧，映日荷花别样红。」写的正是西湖六月的荷。",src:"宋·杨万里",
-  credit:"摄影 钉钉 / Wikimedia Commons / CC BY-SA 4.0"},
- {id:"pinghu",no:"三",name:"平湖秋月",en:"Autumn Moon over the Calm Lake",x:56.33,y:31.26,tone:"dark",
+  credit:"杭州西湖实景照片"},
+ {id:"pinghu",no:"三",name:"平湖秋月",en:"Autumn Moon over the Calm Lake",x:56.33,y:31.26,tone:"light",
   desc:"在白堤西端、孤山东南麓。唐代已在此建望湖亭，清康熙三十八年（1699）题额「平湖秋月」。平台三面临水，秋夜月升时湖天一碧。",
   note:"「万顷湖平长似镜，四时月好最宜秋。」",src:"平湖秋月亭联",
-  credit:"摄影 Jeff chenqinyi / Wikimedia Commons / CC BY-SA 3.0"},
+  credit:"杭州西湖实景照片"},
  {id:"duanqiao",no:"四",name:"断桥残雪",en:"Lingering Snow on the Broken Bridge",x:62.61,y:18.17,tone:"dark",
   desc:"白堤东端第一桥，唐代称「段家桥」，谐音成了「断桥」。冬雪初霁，桥面阳处先融、阴处犹白，远望似断非断，景名由此而来。",
   note:"「晴湖不如雨湖，雨湖不如月湖，月湖不如雪湖。」",src:"明·汪珂玉",
-  credit:"摄影 Suicasmo / Wikimedia Commons / CC0"},
+  credit:"杭州西湖实景照片"},
  {id:"liulang",no:"五",name:"柳浪闻莺",en:"Orioles Singing in the Willows",x:71.80,y:62.14,tone:"light",
   desc:"西湖东南岸，南宋时为御园「聚景园」，沿湖植柳成浪。今日园内分友谊、闻莺、聚景、南园四区，春日柳丝拂水，黄莺啼于其间。",
   note:"「柳阴深霭玉壶清，碧浪摇空舞袖轻。」",src:"明·万达甫",
@@ -470,15 +457,15 @@ const SCENES = [
  {id:"huagang",no:"六",name:"花港观鱼",en:"Viewing Fish at Flower Pond",x:49.22,y:74.10,tone:"light",
   desc:"苏堤南端西侧。南宋内侍卢允升在此筑「卢园」，引花家山溪水入池养鱼。清康熙题「花港观鱼」，乾隆又补一句「花著鱼身鱼嘬花」。",
   note:"红鱼池里放养着数千尾红鲫，投饵时群鱼翻涌如赤云。",src:"看点",
-  credit:"摄影 Panoramio 用户 / Wikimedia Commons / CC BY 3.0"},
+  credit:"杭州西湖实景照片"},
  {id:"santan",no:"七",name:"三潭印月",en:"Three Pools Mirroring the Moon",x:58.15,y:63.68,tone:"dark",
   desc:"湖中小瀛洲，明万历三十五年（1607）钱塘县令聂心汤用疏浚淤泥堆成，岛内再挖湖，成「湖中有岛、岛中有湖」的田字格局。岛南三座石塔是苏轼立塔标界的遗制。",
   note:"中秋夜塔内点烛，灯光透五孔，湖面映出月影数十，故称「印月」。",src:"看点",
-  credit:"摄影 猫猫的日记本 / Wikimedia Commons / CC BY-SA 4.0"},
- {id:"leifeng",no:"八",name:"雷峰夕照",en:"Leifeng Pagoda in the Sunset",x:61.23,y:81.87,tone:"dark",
+  credit:"杭州西湖实景照片"},
+ {id:"leifeng",no:"八",name:"雷峰夕照",en:"Leifeng Pagoda in the Sunset",x:61.23,y:81.87,tone:"light",
   desc:"吴越国王钱俶为黄妃建塔，北宋太平兴国二年（977）落成，八角五层。1924 年 9 月 25 日倒塌，2002 年在遗址上重建。夕阳西下时塔影横斜，最是入画。",
   note:"「湖上两浮屠，雷峰如老衲，宝石如美人。」",src:"明·李流芳",
-  credit:"摄影 HoweyYuan / Wikimedia Commons / CC BY-SA 4.0"},
+  credit:"杭州西湖实景照片"},
  {id:"nanping",no:"九",name:"南屏晚钟",en:"Evening Bell at Nanping Hill",x:59.91,y:88.23,tone:"light",
   desc:"南屏山北麓的净慈寺，后周显德元年（954）创建。寺内大钟一响，声波撞上南屏山如屏的岩壁来回回荡，传得比别处远，故名「晚钟」。",
   note:"「南屏晚钟」之名起于南宋画院的题名，是十景里唯一的「听觉景观」。",src:"看点",
@@ -507,33 +494,40 @@ SCENES.forEach((s, i) => {
   pinsBox.appendChild(li);
 });
 
+/* 十张实景的缓存 Image：进页面即预取，切景时直接从缓存换图，避免“还显示上一景” */
+const IMG_CACHE = {};
+const IS_TOUCH = ("ontouchstart" in window) || (navigator.maxTouchPoints > 0);
+let sceneToken = 0;
+
 function showScene(i) {
   cur = (i + SCENES.length) % SCENES.length;
   const s = SCENES[cur];
   const src = "img/" + s.id + ".jpg";
-  const open_ = modal.classList.contains("on");
+  const token = ++sceneToken;
+
   mImg.alt = s.name + " 实景照片";
-  if (open_) {
-    mImg.style.opacity = "0";
-    const pre = new Image();
-    pre.onload = () => {
-      mImg.src = src;
-      requestAnimationFrame(() => { mImg.style.opacity = "1"; });
-    };
-    pre.src = src;
-  } else {
-    mImg.style.opacity = "";
-    mImg.src = src;
-  }
   $("mCredit").textContent = s.credit;
   $("mNo").textContent = "第 " + s.no + " 景";
   $("mTitle").textContent = s.name;
   $("mEn").textContent = s.en;
   $("mDesc").textContent = s.desc;
   $("mPoem").innerHTML = s.note + '<span>—— ' + s.src + '</span>';
-  $("mCount").textContent = (cur + 1) + " / " + SCENES.length;
+  $("mHint").textContent = (cur + 1) + " / " + SCENES.length + (IS_TOUCH ? " · 滑动切换" : " · 滚轮切换");
   modal.classList.remove("t-light", "t-dark");
   modal.classList.add(s.tone === "dark" ? "t-dark" : "t-light");
+
+  // 换图：只认最新的 token，晚到的旧请求直接丢弃
+  let pre = IMG_CACHE[s.id];
+  if (!pre) { pre = IMG_CACHE[s.id] = new Image(); pre.src = src; }
+  const apply = () => {
+    if (token !== sceneToken) return;
+    if (mImg.getAttribute("src") === src) { mImg.style.opacity = "1"; return; }
+    mImg.style.opacity = "0";
+    mImg.src = src;
+    requestAnimationFrame(() => { if (token === sceneToken) mImg.style.opacity = "1"; });
+  };
+  if (pre.complete && pre.naturalWidth > 0) apply();
+  else { pre.onload = apply; pre.onerror = apply; }
 }
 
 function open(i) {
@@ -583,17 +577,43 @@ document.getElementById("view").addEventListener("transitionend", (e) => {
 });
 
 $("mClose").addEventListener("click", close);
-$("mPrev").addEventListener("click", () => open(cur - 1));
-$("mNext").addEventListener("click", () => open(cur + 1));
 modal.addEventListener("click", (e) => { if (e.target === modal || e.target.classList.contains("scrim") || e.target.classList.contains("shot")) close(); });
 
-/* 预取十张实景，避免切景时白屏 */
+/* 滚轮 / 触摸滑动：上下切换景点（450ms 节流，避免一次滚动连跳多景） */
+let wheelCool = 0;
+function wheelStep(dir) {
+  const now = Date.now();
+  if (now - wheelCool < 450) return;
+  if (Math.abs(dir) < 1) return;
+  wheelCool = now;
+  open(cur + (dir > 0 ? 1 : -1));
+}
+modal.addEventListener("wheel", (e) => {
+  if (!modal.classList.contains("on")) return;
+  e.preventDefault();
+  wheelStep(e.deltaY);
+}, { passive: false });
+
+let touchY = 0;
+modal.addEventListener("touchstart", (e) => {
+  if (e.touches.length !== 1) return;
+  touchY = e.touches[0].clientY;
+}, { passive: true });
+modal.addEventListener("touchend", (e) => {
+  const dy = (e.changedTouches[0].clientY || touchY) - touchY;
+  if (Math.abs(dy) < 40) return;
+  wheelStep(-dy);
+}, { passive: true });
+
+/* 预取十张实景到缓存：先让底图优先加载，再逐张取实景，切景时无需等待 */
 window.setTimeout(function preload(n) {
   if (n >= SCENES.length) return;
-  const im = new Image();
-  im.src = "img/" + SCENES[n].id + ".jpg";
-  window.setTimeout(() => preload(n + 1), 260);
-}, 4600, 0);
+  const s = SCENES[n];
+  const im = IMG_CACHE[s.id] || new Image();
+  im.src = "img/" + s.id + ".jpg";
+  IMG_CACHE[s.id] = im;
+  window.setTimeout(() => preload(n + 1), 180);
+}, 2400, 0);
 
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") return close();
