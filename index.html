@@ -30,6 +30,72 @@ body{
   padding:clamp(10px,1.6vh,18px) clamp(14px,2vw,28px) 0;
   gap:clamp(8px,1.2vh,13px);
 }
+/* ---------- 开场：拨云见日 ---------- */
+.app{opacity:0;}
+body.ready .app{opacity:1;transition:opacity 1.15s ease;}
+.intro{
+  position:fixed;inset:0;z-index:200;overflow:hidden;
+  display:grid;place-items:center;
+  background:radial-gradient(120% 115% at 50% 42%,#fdfcfa 0%,#eef2f1 45%,#dde5e6 100%);
+  animation:introFade .95s ease 3.15s forwards;
+}
+@keyframes introFade{to{opacity:0;visibility:hidden;}}
+.intro.skip{display:none;}
+.intro::before{
+  content:"";position:absolute;inset:0;
+  background:radial-gradient(75% 65% at 50% 45%,rgba(255,255,255,.92),rgba(255,255,255,.5) 60%,rgba(255,255,255,0));
+  animation:fogThin 1.6s ease 1.3s forwards;
+}
+@keyframes fogThin{to{opacity:0;}}
+.intro .cloud{
+  position:absolute;border-radius:50%;pointer-events:none;
+  will-change:transform,opacity;
+  animation:cloudOut 1.85s cubic-bezier(.35,0,.3,1) 1.25s forwards;
+}
+.intro .c1{width:120vmax;height:96vmax;left:-34vmax;top:-30vmax;
+  background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.98),rgba(255,255,255,0) 64%);
+  --dx:-42vmax;--dy:-26vmax;}
+.intro .c2{width:110vmax;height:88vmax;right:-30vmax;top:-26vmax;
+  background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.96),rgba(255,255,255,0) 64%);
+  --dx:44vmax;--dy:-22vmax;}
+.intro .c3{width:112vmax;height:90vmax;left:-32vmax;bottom:-30vmax;
+  background:radial-gradient(circle at 50% 50%,rgba(250,253,253,.95),rgba(255,255,255,0) 64%);
+  --dx:-40vmax;--dy:28vmax;}
+.intro .c4{width:104vmax;height:84vmax;right:-28vmax;bottom:-26vmax;
+  background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.95),rgba(255,255,255,0) 64%);
+  --dx:38vmax;--dy:24vmax;}
+@keyframes cloudOut{to{transform:translate(var(--dx),var(--dy)) scale(1.25);opacity:0;}}
+.intro .sun{
+  position:absolute;left:50%;top:45%;width:86vmax;height:86vmax;margin:-43vmax 0 0 -43vmax;
+  border-radius:50%;pointer-events:none;opacity:0;
+  background:radial-gradient(circle,rgba(255,255,255,.95) 0%,rgba(255,253,246,.55) 30%,rgba(255,255,255,0) 60%);
+  animation:sunUp 2.4s ease 1.15s forwards;
+}
+@keyframes sunUp{0%{opacity:0;transform:scale(.35)}45%{opacity:1}100%{opacity:0;transform:scale(1.55)}}
+.intro-inner{position:relative;z-index:2;text-align:center;padding:0 6vw;
+  animation:innerOut 1.05s ease 2.95s forwards;}
+@keyframes innerOut{to{opacity:0;transform:translateY(-10px) scale(1.04);}}
+.intro-kicker{margin:0 0 clamp(10px,2vh,22px);font-family:var(--sans);
+  font-size:clamp(10px,1.3vh,13px);letter-spacing:.52em;color:#7d8f96;text-indent:.52em;}
+.intro-title{margin:0;font-family:var(--kai);font-weight:700;
+  font-size:clamp(28px,6.6vw,84px);letter-spacing:.13em;
+  color:#22323b;text-shadow:0 2px 22px rgba(255,255,255,.85),0 12px 40px rgba(120,142,150,.22);}
+.intro-title span{display:inline-block;opacity:0;transform:translateY(18px) scale(.94);
+  animation:chIn 1.05s cubic-bezier(.18,.72,.2,1) forwards;
+  animation-delay:calc(.12s + var(--i)*.085s);}
+@keyframes chIn{to{opacity:1;transform:none;}}
+.intro-rule{display:block;width:clamp(60px,12vw,150px);height:1px;margin:clamp(14px,3vh,28px) auto 0;
+  background:linear-gradient(90deg,transparent,rgba(166,51,43,.75),transparent);
+  transform:scaleX(0);animation:ruleIn 1.1s cubic-bezier(.2,.7,.2,1) .95s forwards;}
+@keyframes ruleIn{to{transform:scaleX(1);}}
+.intro-sub{margin:clamp(10px,2vh,18px) 0 0;font-family:var(--kai);
+  font-size:clamp(12px,1.8vh,18px);letter-spacing:.34em;color:#5b6d76;text-indent:.34em;
+  opacity:0;animation:subIn 1.1s ease 1.15s forwards;}
+@keyframes subIn{to{opacity:1;}}
+.intro-skip{position:absolute;left:50%;bottom:clamp(18px,4vh,40px);transform:translateX(-50%);
+  margin:0;font-family:var(--sans);font-size:clamp(9px,1.1vh,11px);letter-spacing:.28em;
+  color:rgba(90,106,114,.62);opacity:0;animation:skipIn 1s ease 1.5s forwards;}
+@keyframes skipIn{to{opacity:1;}}
 /* ---------- 顶部标题条 ---------- */
 .bar{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex:none;}
 .brand{display:flex;align-items:center;gap:13px;}
@@ -158,7 +224,7 @@ body{
 }
 /* ---------- 景点标记 ---------- */
 .pins{position:absolute;inset:0;margin:0;padding:0;list-style:none;}
-.pin{position:absolute;transform:translate(-50%,-50%);}
+.pin{position:absolute;transform:translate(-50%,-50%) scale(var(--inv,1));}
 .pin button{
   position:relative;display:flex;align-items:center;gap:6px;padding:0;
   border:0;background:none;cursor:pointer;font-family:inherit;
@@ -200,6 +266,27 @@ body{
   font-family:var(--sans);font-size:clamp(8px,.95vh,9.5px);
   color:rgba(240,235,225,.5);letter-spacing:.3px;
 }
+/* ---------- 地图缩放 ---------- */
+.map .view{position:absolute;inset:0;transform-origin:50% 50%;will-change:transform;}
+.map.zoomed .view{cursor:grab;}
+.map.dragging .view{cursor:grabbing;}
+.zoomctl{
+  position:absolute;left:clamp(8px,1.2vh,14px);top:clamp(8px,1.2vh,14px);z-index:20;
+  display:flex;align-items:center;gap:2px;padding:3px;
+  background:rgba(12,18,21,.52);border:1px solid rgba(255,255,255,.16);border-radius:3px;
+  backdrop-filter:blur(6px);
+  transition:opacity .3s;
+}
+.zoomctl button{
+  width:clamp(24px,3.2vh,30px);height:clamp(24px,3.2vh,30px);
+  border:0;border-radius:2px;background:none;color:#eee6d8;cursor:pointer;
+  font-family:var(--sans);font-size:clamp(13px,1.7vh,16px);line-height:1;
+  display:grid;place-items:center;transition:background .18s,color .18s;
+}
+.zoomctl button:hover{background:rgba(166,51,43,.85);color:#fff7f0;}
+.zoomctl button:focus-visible{outline:1px solid rgba(255,255,255,.6);outline-offset:1px;}
+.zoomctl .lv{font-family:var(--sans);font-size:clamp(9px,1.1vh,11px);
+  color:rgba(238,230,216,.82);padding:0 5px;min-width:38px;text-align:center;letter-spacing:.5px;}
 /* ---------- 页脚 ---------- */
 .foot{
   flex:none;padding:clamp(5px,.8vh,9px) 0 clamp(7px,1.1vh,11px);
@@ -223,6 +310,20 @@ body{
 </style>
 </head>
 <body>
+<div class="intro" id="intro" aria-hidden="true">
+  <span class="sun"></span>
+  <div class="cloud c1"></div>
+  <div class="cloud c2"></div>
+  <div class="cloud c3"></div>
+  <div class="cloud c4"></div>
+  <div class="intro-inner">
+    <p class="intro-kicker">西 湖 十 景</p>
+    <p class="intro-title" id="introTitle">欢迎来到杭州的从前</p>
+    <span class="intro-rule"></span>
+    <p class="intro-sub">一湖烟雨 · 十景如画</p>
+  </div>
+  <p class="intro-skip">点击任意处跳过</p>
+</div>
 <div class="app">
   <header class="bar">
     <div class="brand">
@@ -232,14 +333,22 @@ body{
         <p class="sub">Ten Scenes of West Lake &middot; Hangzhou</p>
       </div>
     </div>
-    <p class="hint">下方地图上的<b>朱红标记</b>就是十景位置，点一下看实景<br>也可按 <b>&larr;</b> <b>&rarr;</b> 逐景浏览，<b>Esc</b> 收起</p>
+    <p class="hint">下方地图上的<b>朱红标记</b>就是十景位置，点一下看实景<br>滚轮缩放、按住拖动，双击回到全图；<b>&larr;</b> <b>&rarr;</b> 逐景浏览，<b>Esc</b> 收起</p>
   </header>
 
   <section class="stage">
     <div class="map" id="map">
-      <img class="base" src="img/base.jpg" alt="西湖卫星影像，标注十景位置">
-      <div class="vignette"></div>
-      <ul class="pins" id="pins"></ul>
+      <div class="view" id="view">
+        <img class="base" src="img/base.jpg" alt="西湖卫星影像，标注十景位置">
+        <div class="vignette"></div>
+        <ul class="pins" id="pins"></ul>
+      </div>
+      <div class="zoomctl" role="group" aria-label="地图缩放">
+        <button id="zIn" type="button" aria-label="放大">＋</button>
+        <button id="zOut" type="button" aria-label="缩小">－</button>
+        <button id="zRst" type="button" aria-label="复位到全图">⟲</button>
+        <span class="lv" id="zLv">100%</span>
+      </div>
       <div class="credit">卫星影像 &copy; 高德地图</div>
     </div>
   </section>
@@ -366,6 +475,158 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "ArrowRight") { e.preventDefault(); open(cur < 0 ? 0 : cur + 1); }
   if (e.key === "ArrowLeft") { e.preventDefault(); open(cur < 0 ? SCENES.length - 1 : cur - 1); }
 });
+
+/* ---------- 开场：逐字显现，可跳过 ---------- */
+(function initIntro() {
+  const introEl = document.getElementById("intro");
+  let done = false;
+
+  function finish(quiet) {
+    if (done) return;
+    done = true;
+    introEl.classList.add("skip");
+    document.body.classList.add("ready");
+    if (!quiet) document.body.classList.add("skipped");
+  }
+
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { 
+    finish(true);
+    return;
+  }
+
+  const t = document.getElementById("introTitle");
+  const chars = Array.from(t.textContent.trim());
+  t.textContent = "";
+  chars.forEach((ch, i) => {
+    const sp = document.createElement("span");
+    sp.textContent = ch;
+    sp.style.setProperty("--i", i);
+    t.appendChild(sp);
+  });
+
+  window.setTimeout(() => document.body.classList.add("ready"), 1550);
+  window.setTimeout(() => finish(true), 4250);
+
+  ["click", "wheel", "touchstart"].forEach((ev) => {
+    introEl.addEventListener(ev, () => finish(), { passive: true, once: true });
+  });
+  document.addEventListener("keydown", () => { if (!done) finish(); });
+})();
+
+/* ---------- 地图缩放与平移 ---------- */
+const mapEl = document.getElementById("map");
+const viewEl = document.getElementById("view");
+const zLv = document.getElementById("zLv");
+const KMIN = 1, KMAX = 3;
+let k = 1, tx = 0, ty = 0;
+
+function clampPan() {
+  const w = mapEl.clientWidth, h = mapEl.clientHeight;
+  const mx = Math.max(0, w * (k - 1) / 2), my = Math.max(0, h * (k - 1) / 2);
+  tx = Math.min(mx, Math.max(-mx, tx));
+  ty = Math.min(my, Math.max(-my, ty));
+}
+
+function paint() {
+  viewEl.style.transform = "translate(" + tx.toFixed(2) + "px," + ty.toFixed(2) + "px) scale(" + k.toFixed(4) + ")";
+  viewEl.style.setProperty("--inv", (1 / k).toFixed(4));
+  zLv.textContent = Math.round(k * 100) + "%";
+  mapEl.classList.toggle("zoomed", k > 1.001);
+}
+
+function zoomAt(nk, cx, cy) {
+  nk = Math.min(KMAX, Math.max(KMIN, nk));
+  if (Math.abs(nk - k) < 0.0005) return;
+  tx = cx - (cx - tx) * (nk / k);
+  ty = cy - (cy - ty) * (nk / k);
+  k = nk;
+  clampPan();
+  paint();
+}
+
+function resetView() { k = 1; tx = 0; ty = 0; paint(); }
+
+mapEl.addEventListener("wheel", (e) => {
+  if (modal.classList.contains("on")) return;
+  e.preventDefault();
+  const r = mapEl.getBoundingClientRect();
+  const cx = e.clientX - r.left - r.width / 2;
+  const cy = e.clientY - r.top - r.height / 2;
+  const f = e.deltaMode === 1 ? Math.exp(-e.deltaY * 0.06) : Math.exp(-e.deltaY * 0.0016);
+  zoomAt(k * f, cx, cy);
+}, { passive: false });
+
+$("zIn").addEventListener("click", () => zoomAt(k * 1.35, 0, 0));
+$("zOut").addEventListener("click", () => zoomAt(k / 1.35, 0, 0));
+$("zRst").addEventListener("click", resetView);
+
+let drag = null, suppress = false;
+viewEl.addEventListener("pointerdown", (e) => {
+  if (k <= 1.001 || modal.classList.contains("on")) return;
+  if (e.pointerType === "mouse" && e.button !== 0) return;
+  if (mapEl.dataset.pinch === "1") return;
+  drag = { x: e.clientX, y: e.clientY, tx: tx, ty: ty, moved: false, id: e.pointerId };
+  try { viewEl.setPointerCapture(e.pointerId); } catch (_) {}
+  mapEl.classList.add("dragging");
+});
+viewEl.addEventListener("pointermove", (e) => {
+  if (!drag || e.pointerId !== drag.id) return;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  if (!drag.moved && Math.abs(dx) + Math.abs(dy) > 4) drag.moved = true;
+  tx = drag.tx + dx;
+  ty = drag.ty + dy;
+  clampPan();
+  paint();
+});
+function endDrag(e) {
+  if (!drag) return;
+  suppress = drag.moved;
+  drag = null;
+  mapEl.classList.remove("dragging");
+  if (e && e.pointerId != null) { try { viewEl.releasePointerCapture(e.pointerId); } catch (_) {} }
+  if (suppress) window.setTimeout(() => { suppress = false; }, 80);
+}
+viewEl.addEventListener("pointerup", endDrag);
+viewEl.addEventListener("pointercancel", endDrag);
+pinsBox.addEventListener("click", (e) => {
+  if (suppress) { e.stopPropagation(); e.preventDefault(); }
+}, true);
+
+let pinch = null;
+mapEl.addEventListener("touchstart", (e) => {
+  if (e.touches.length === 2) {
+    const a = e.touches[0], b = e.touches[1];
+    pinch = { d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), k: k };
+    mapEl.dataset.pinch = "1";
+  }
+}, { passive: true });
+mapEl.addEventListener("touchmove", (e) => {
+  if (!pinch || e.touches.length !== 2) return;
+  e.preventDefault();
+  const a = e.touches[0], b = e.touches[1];
+  const d = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+  const r = mapEl.getBoundingClientRect();
+  const cx = (a.clientX + b.clientX) / 2 - r.left - r.width / 2;
+  const cy = (a.clientY + b.clientY) / 2 - r.top - r.height / 2;
+  zoomAt(pinch.k * d / pinch.d, cx, cy);
+}, { passive: false });
+mapEl.addEventListener("touchend", (e) => {
+  if (e.touches.length < 2) { pinch = null; delete mapEl.dataset.pinch; }
+}, { passive: true });
+
+mapEl.addEventListener("dblclick", (e) => {
+  if (e.target.closest(".pin") || e.target.closest(".zoomctl")) return;
+  resetView();
+});
+
+document.addEventListener("keydown", (e) => {
+  if (modal.classList.contains("on")) return;
+  if (e.key === "+" || e.key === "=") zoomAt(k * 1.3, 0, 0);
+  else if (e.key === "-" || e.key === "_") zoomAt(k / 1.3, 0, 0);
+  else if (e.key === "0") resetView();
+});
+
+paint();
 </script>
 </body>
 </html>
