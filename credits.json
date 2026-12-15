@@ -1,8 +1,22 @@
 [
  {
+  "key": "bgm",
+  "title": "发如雪（纯音改编）背景音乐",
+  "size": [
+   0,
+   0
+  ],
+  "lic": "用户提供，仅作课程作业演示，版权归原作者所有",
+  "artist": "186靓仔（网易云音乐）",
+  "page": ""
+ },
+ {
   "key": "base",
   "title": "高德地图卫星影像（Amap World Imagery）拼接",
-  "size": [2786, 1567],
+  "size": [
+   2786,
+   1567
+  ],
   "lic": "© 高德地图，仅作课程作业演示",
   "artist": "Amap / AutoNavi",
   "page": "https://www.amap.com/",
@@ -11,7 +25,10 @@
  {
   "key": "sudi",
   "title": "苏堤春晓 实景照片",
-  "size": [1600, 1200],
+  "size": [
+   1600,
+   1200
+  ],
   "lic": "用户提供",
   "artist": "用户提供",
   "page": ""
@@ -19,7 +36,10 @@
  {
   "key": "quyuan",
   "title": "曲院风荷 实景照片",
-  "size": [1600, 1050],
+  "size": [
+   1600,
+   1050
+  ],
   "lic": "用户提供",
   "artist": "用户提供",
   "page": ""
@@ -27,7 +47,10 @@
  {
   "key": "pinghu",
   "title": "平湖秋月 实景照片",
-  "size": [1600, 976],
+  "size": [
+   1600,
+   976
+  ],
   "lic": "用户提供",
   "artist": "用户提供",
   "page": ""
@@ -35,7 +58,10 @@
  {
   "key": "duanqiao",
   "title": "断桥残雪 实景照片",
-  "size": [1600, 860],
+  "size": [
+   1600,
+   860
+  ],
   "lic": "用户提供",
   "artist": "用户提供",
   "page": ""
@@ -43,7 +69,10 @@
  {
   "key": "liulang",
   "title": "柳浪闻莺 实景照片",
-  "size": [1600, 1459],
+  "size": [
+   1600,
+   1459
+  ],
   "lic": "用户提供",
   "artist": "用户提供",
   "page": ""
@@ -51,7 +80,10 @@
  {
   "key": "huagang",
   "title": "花港观鱼 实景照片",
-  "size": [1600, 880],
+  "size": [
+   1600,
+   880
+  ],
   "lic": "用户提供",
   "artist": "用户提供",
   "page": ""
@@ -59,7 +91,10 @@
  {
   "key": "santan",
   "title": "三潭印月 实景照片",
-  "size": [1600, 1251],
+  "size": [
+   1600,
+   1251
+  ],
   "lic": "用户提供",
   "artist": "用户提供",
   "page": ""
@@ -67,7 +102,10 @@
  {
   "key": "leifeng",
   "title": "雷峰夕照 实景照片",
-  "size": [1600, 877],
+  "size": [
+   1600,
+   877
+  ],
   "lic": "用户提供",
   "artist": "用户提供",
   "page": ""
@@ -75,7 +113,10 @@
  {
   "key": "nanping",
   "title": "File:Jingci Temple 62961-Hangzhou (49154677508).jpg",
-  "size": [1600, 1064],
+  "size": [
+   1600,
+   1064
+  ],
   "lic": "CC BY 2.0",
   "artist": "Wikimedia Commons",
   "page": "https://commons.wikimedia.org/wiki/File:Jingci_Temple_62961-Hangzhou_(49154677508).jpg"
@@ -83,7 +124,10 @@
  {
   "key": "shuangfeng",
   "title": "File:杭州。西湖茶室-湖畔居 - panoramio.jpg",
-  "size": [1600, 727],
+  "size": [
+   1600,
+   727
+  ],
   "lic": "CC BY 3.0",
   "artist": "Wikimedia Commons",
   "page": "https://commons.wikimedia.org/wiki/File:%E6%9D%AD%E5%B7%9E%E3%80%82%E8%A5%BF%E6%B9%96%E8%8C%B6%E5%AE%A4-%E6%B9%96%E7%95%94%E5%B1%85_-_panoramio.jpg"
